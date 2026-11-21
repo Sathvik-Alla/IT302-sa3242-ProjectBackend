@@ -25,6 +25,21 @@ export default class CommentsDAO {
         }
     }
 
+    
+// GET: Retrieve comments for a Star Wars record
+    static async getCommentsByStarWarsId(starWarsId) {
+    try {
+        return await comments
+        .find({ starWarsId: starWarsId })
+        .sort({ lastModified: -1 })
+        .toArray();
+    } catch (err) {
+        console.error(`Unable to retrieve comments: ${err}`);
+        throw err;
+    }
+    }
+
+
     static async addComment(comment) {
         try{
             return await comments.insertOne(comment);

@@ -23,4 +23,8 @@ router
     .delete(CommentsController.apiDeleteComment);
       
 
+router
+  .route("/comments/:starWarsId")
+  .get(CommentsController.apiGetComments);
+
 export default router;

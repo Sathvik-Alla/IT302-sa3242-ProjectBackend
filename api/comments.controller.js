@@ -11,6 +11,37 @@ import CommentsDAO from "../dao/commentsDAO.js";
 
 export default class CommentsController {
 
+
+    // GET: Retrieve feedback for a Star Wars record
+    static async apiGetComments(req, res) {
+    try {
+        const { starWarsId } = req.params;
+
+        if (!starWarsId) {
+        return res.status(400).json({
+            status: "error",
+            message: "Star Wars record ID is required."
+        });
+        }
+
+        const comments =
+        await CommentsDAO.getCommentsByStarWarsId(starWarsId);
+
+        return res.status(200).json({
+        status: "success",
+        comments: comments
+        });
+    } catch (err) {
+        console.error(err);
+
+        return res.status(500).json({
+        status: "error",
+        message: "Unable to retrieve feedback."
+        });
+    }
+    }
+
+
     // POST: Create a comment about a Star Wars planet.
     static async apiPostComment(req, res) {
         try {
