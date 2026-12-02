@@ -18,10 +18,15 @@ export default class StarWarsController {
       : 0;
 
     let filters = {};
+
     if (req.query.name) {
       filters.name = req.query.name;
     } else if (req.query.title) {
       filters.title = req.query.title;
+    }
+
+    if (req.query.category && req.query.category !== "all") {
+      filters.category = req.query.category;
     }
 
     const { starWarsList, totalNumStarWars } = await StarWarsDAO.getStarWars({

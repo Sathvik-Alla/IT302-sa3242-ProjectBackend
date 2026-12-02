@@ -30,12 +30,31 @@ export default class StarWarsDAO {
     page = 0,
     itemsPerPage = 20,
   } = {}) {
-    let query;
+    let query = {};
+
     if (filters) {
-      if ("name" in filters) {
-        query = { name: { $regex: filters["name"], $options: "i" } };
-      } else if ("title" in filters) {
-        query = { name: { $regex: filters["title"], $options: "i" } };
+      const search = filters.name || filters.title;
+
+      if (search) {
+        const escapedSearch = search.replace(
+          /[.*+?^${}()|[\]\\]/g,
+          "\\$&"
+        );
+
+        query.$or = [
+          { name: { $regex: escapedSearch, $options: "i" } },
+          { title: { $regex: escapedSearch, $options: "i" } }
+        ];
+      }
+
+      if (filters.category === "planets") {
+        query.rotation_period = { $exists: true };
+      } else if (filters.category === "characters") {
+        query.birth_year = { $exists: true };
+      } else if (filters.category === "starships") {
+        query.starship_class = { $exists: true };
+      } else if (filters.category === "movies") {
+        query.episode_id = { $exists: true };
       }
     }
 
@@ -48,8 +67,9 @@ export default class StarWarsDAO {
     }
 
     const displayCursor = cursor
-      .limit(itemsPerPage)
-      .skip(itemsPerPage * page);
+      .sort({ _id: 1 })
+      .skip(itemsPerPage * page)
+      .limit(itemsPerPage);
 
     try {
       const starWarsList = await displayCursor.toArray();
